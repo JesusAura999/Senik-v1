@@ -1,0 +1,21 @@
+SENIK PROPRIETARY SOFTWARE LICENSE
+Copyright (c) 2026 Senik AI Technologies LLC. All Rights Reserved.
+
+NOTICE: All source code, architecture, documentation, configurations, prompts,
+adapters, and binary assets contained in this repository ("Senik") are the
+exclusive proprietary property of Senik AI Technologies LLC.
+
+ALL RIGHTS RESERVED. NO OPEN-SOURCE LICENSE IS GRANTED.
+No permission is granted to copy, modify, publish, distribute, sublicense,
+reverse-engineer, decompile, create derivative works from, or sell copies of
+Senik, in whole or in part, without prior written authorization from
+Senik AI Technologies LLC.
+
+Unauthorized use, reproduction, or distribution of this software may result in
+civil and criminal penalties under applicable law.
+
+THIRD-PARTY COMPONENTS:
+Third-party libraries, runtimes, frameworks, and pretrained model weights
+referenced or installed alongside Senik (such as Python packages, inference
+engines, and external models) are NOT covered by this license and remain solely
+under their respective third-party licenses.

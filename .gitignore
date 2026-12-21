@@ -1,0 +1,20 @@
+# Secrets & keys
+.env
+*.secret
+*.key
+*.pem
+
+# Local runtime state & databases
+morph_harness/state/*.db
+morph_harness/state/*.db-*
+morph_harness/state/*.jsonl
+morph_harness/state/system_config.json
+morph_harness/state/hardware_profile.json
+
+# Packaging & Python build artifacts
+*.egg-info/
+dist/
+build/
+__pycache__/
+
+

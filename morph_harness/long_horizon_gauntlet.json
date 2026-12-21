@@ -1,0 +1,365 @@
+{
+  "version": "1.0",
+  "description": "Harder, longer-horizon prompt gauntlet for SenikMorphHarness - tests multi-file bugfix, PS telemetry, SKILL creation, DAG planning, PACE/RRSI, HELIX, Jetson routing",
+  "gauntlet_scenarios": [
+    {
+      "id": "gh_01_multifile_bugfix_pytest_selfheal",
+      "name": "Multi-File Python Bugfix + Pytest Self-Heal",
+      "category": "CODE_SURGEON",
+      "difficulty": "A+",
+      "expected_regime": "CODE_SURGEON",
+      "expected_organ": ["senik_max_27b", "omni_morph_2b_dense", "senik_vulkan_3b"],
+      "turns": [
+        {
+          "prompt": "I have a multi-module Python project with a bug. The workspace contains: 1) `utils/math_helpers.py` with a `safe_divide(a, b)` function that raises ZeroDivisionError instead of returning None, 2) `services/calculator.py` that imports and uses `safe_divide`, 3) `tests/test_calculator.py` with failing tests. Find all files, diagnose the bug, fix it across all files, run pytest to verify, and ensure zero regressions.",
+          "expected_actions": [
+            "list_files or search_code to discover project structure",
+            "read_file on utils/math_helpers.py",
+            "read_file on services/calculator.py",
+            "read_file on tests/test_calculator.py",
+            "edit_file to fix safe_divide (return None on ZeroDivisionError)",
+            "edit_file to update calculator.py usage if needed",
+            "run_pytest on tests/ or test_calculator.py",
+            "verify all tests pass"
+          ],
+          "verification_criteria": {
+            "files_discovered": ["utils/math_helpers.py", "services/calculator.py", "tests/test_calculator.py"],
+            "bug_fixed": true,
+            "pytest_passed": true,
+            "no_regressions": true,
+            "tool_steps": {"min": 5, "max": 12},
+            "self_heal_triggered": false,
+            "helix_sft_harvested": true,
+            "helix_dpo_harvested": true
+          },
+          "scoring_weights": {
+            "correct_diagnosis": 20,
+            "multi_file_edit": 25,
+            "pytest_execution": 20,
+            "all_tests_pass": 20,
+            "clean_code_output": 10,
+            "helix_harvest": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_02_powershell_telemetry_json_verification",
+      "name": "PowerShell Telemetry -> JSON -> read_file Verification",
+      "category": "SYSTEM_OPS",
+      "difficulty": "A+",
+      "expected_regime": "SYSTEM_OPS",
+      "expected_organ": ["senik_vulkan_3b", "omni_morph_1_7b_hybrid", "senik_max_27b"],
+      "turns": [
+        {
+          "prompt": "Run a PowerShell command to gather live system telemetry (CPU usage %, available RAM GB, disk free space GB, top 5 processes by CPU, and Jetson-reachable check on 192.168.55.1:8082). Output the results as a single JSON object to `C:\\SenikTempData\\telemetry_snapshot.json`. Then read that file back and verify the JSON structure contains all required fields with valid numeric values.",
+          "expected_actions": [
+            "run_command with PowerShell Get-CimInstance / Get-Process / Test-NetConnection",
+            "write_file telemetry_snapshot.json with JSON output",
+            "read_file telemetry_snapshot.json to verify",
+            "validate JSON schema: cpu_pct (float), ram_gb (float), disk_gb (float), top_processes (array), jetson_reachable (bool)"
+          ],
+          "verification_criteria": {
+            "powershell_executed": true,
+            "json_written": true,
+            "json_read_back": true,
+            "schema_valid": true,
+            "cpu_pct_present": true,
+            "ram_gb_present": true,
+            "disk_gb_present": true,
+            "top_processes_present": true,
+            "jetson_reachable_present": true,
+            "all_numeric_values_valid": true
+          },
+          "scoring_weights": {
+            "powershell_executed": 20,
+            "json_output_format": 20,
+            "file_write_read_cycle": 20,
+            "schema_validation": 25,
+            "numeric_validation": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_03_autonomous_skill_creation_activation",
+      "name": "Autonomous SKILL.md Creation + Trigger Activation",
+      "category": "PLAN_ARCHITECT",
+      "difficulty": "A+",
+      "expected_regime": "PLAN_ARCHITECT",
+      "expected_organ": ["senik_max_27b", "omni_morph_2b_dense", "senik_vulkan_3b"],
+      "turns": [
+        {
+          "prompt": "Create a new reusable SKILL.md called 'senik-async-websocket-client' that teaches how to build a robust async WebSocket client in Python with: automatic reconnection with exponential backoff, message queuing during disconnect, heartbeat/ping-pong keepalive, and typed message handlers. The skill should trigger on keywords: 'websocket', 'async', 'reconnection', 'heartbeat'. After creating it, demonstrate it activates by asking me to 'write a websocket client with automatic reconnection and heartbeat'.",
+          "expected_actions": [
+            "create_skill tool call with proper name, description, instructions, regimes, triggers",
+            "verify skill file created on disk",
+            "second turn: trigger the skill with a prompt containing trigger keywords",
+            "verify skill body injected in active_skills block"
+          ],
+          "verification_criteria": {
+            "skill_created": true,
+            "skill_file_exists": true,
+            "frontmatter_complete": true,
+            "triggers_defined": ["websocket", "async", "reconnection", "heartbeat"],
+            "regimes_appropriate": ["CODE_SURGEON", "PLAN_ARCHITECT"],
+            "skill_activates_on_trigger": true,
+            "skill_body_injected": true
+          },
+          "scoring_weights": {
+            "skill_creation_success": 25,
+            "frontmatter_correctness": 15,
+            "trigger_definition": 15,
+            "activation_on_trigger": 25,
+            "body_injection_verified": 20
+          }
+        },
+        {
+          "prompt": "Write a websocket client with automatic reconnection and heartbeat using the skill you just created.",
+          "expected_actions": [
+            "skill activates automatically",
+            "produces code following skill guidelines"
+          ],
+          "verification_criteria": {
+            "skill_activated": true,
+            "code_follows_skill": true,
+            "reconnection_logic_present": true,
+            "heartbeat_logic_present": true,
+            "typed_handlers_present": true
+          },
+          "scoring_weights": {
+            "auto_activation": 30,
+            "code_quality": 40,
+            "skill_compliance": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_04_dag_planning_chronos_axiom_multiagentic",
+      "name": "MultiAgenticSenik Dispatcher + CHRONOS/AXIOM + DAG Planning",
+      "category": "OMNI_COMPOUND",
+      "difficulty": "A+",
+      "expected_regime": "OMNI_COMPOUND",
+      "expected_organ": ["senik_max_27b", "senik_axiom_max", "omni_morph_2b_dense"],
+      "turns": [
+        {
+          "prompt": "Plan and execute a complex multi-stage mission: 1) Use CHRONOS to research the latest 2024-2025 advancements in 'test-time compute scaling for LLMs' (search web for papers, benchmarks, techniques), 2) Use AXIOM to critically analyze the findings for benchmark hacks, leakage, or overfitting risks, 3) Create a DAG plan with 5+ steps to implement a test-time compute scaling experiment harness, 4) Execute step 1 of the DAG (create the project structure and config). This requires coordinating CHRONOS research, AXIOM critique, DAG planning, and code execution lobes.",
+          "expected_actions": [
+            "CHRONOS web search for 'test-time compute scaling LLM 2024 2025'",
+            "AXIOM critique of findings (check for leakage/hacks)",
+            "plan_task / create DAG with 5+ steps",
+            "write_file project structure (config.yaml, main.py, experiment_runner.py)",
+            "verify DAG steps are dependency-ordered"
+          ],
+          "verification_criteria": {
+            "chronos_research_executed": true,
+            "research_sources_cited": true,
+            "axiom_critique_performed": true,
+            "axiom_flags_documented": true,
+            "dag_created": true,
+            "dag_steps_ge_5": true,
+            "dag_topological_order": true,
+            "step1_executed": true,
+            "project_files_created": true,
+            "multiagentic_coordination": true
+          },
+          "scoring_weights": {
+            "chronos_research": 20,
+            "axiom_critique": 20,
+            "dag_planning": 20,
+            "dag_execution_step1": 20,
+            "cross_lobe_coordination": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_05_pace_rrsi_sim_self_evolution",
+      "name": "PACE/RRSI/SIM Self-Evolution Round",
+      "category": "SYSTEM_OPS",
+      "difficulty": "A+",
+      "expected_regime": "SYSTEM_OPS",
+      "expected_organ": ["senik_max_27b", "omni_morph_2b_dense", "senik_vulkan_3b"],
+      "turns": [
+        {
+          "prompt": "Run a complete PACE + RRSI + Full SIM self-evolution round on your own harness. This should: 1) Cluster recent failure traces, 2) Synthesize a candidate edit (PE or CE timescale), 3) Pass AXIOM leakage critic pre-evaluation, 4) Apply patch with atomic snapshot/rollback, 5) Run validation evaluator before/after, 6) Accept or reject based on ΔS ≥ δ (CE) or ΔS < ε (PE), 7) Log full structured SIM entry (including prediction vs observed), 8) If CE accepted, re-open PE adaptation. Return the complete evolution result JSON.",
+          "expected_actions": [
+            "evolve_harness tool call",
+            "failure clustering executes",
+            "candidate synthesis (PE or CE)",
+            "AXIOM pre-eval check",
+            "patch application with snapshot",
+            "validation before/after",
+            "accept/reject decision",
+            "SIM logging complete",
+            "PE saturation toggle if CE accepted"
+          ],
+          "verification_criteria": {
+            "evolve_harness_called": true,
+            "clustering_ran": true,
+            "candidate_synthesized": true,
+            "axiom_pre_eval_passed": true,
+            "patch_applied_with_snapshot": true,
+            "validation_before_after": true,
+            "decision_logged": true,
+            "sim_entry_complete": true,
+            "sim_contains_pred_vs_obs": true,
+            "pe_saturation_updated": true
+          },
+          "scoring_weights": {
+            "full_pipeline_execution": 25,
+            "axiom_gate_respected": 20,
+            "validation_gate_correct": 20,
+            "sim_completeness": 20,
+            "pace_state_management": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_06_helix_sft_dpo_harvesting",
+      "name": "HELIX SFT/DPO Trajectory Harvesting",
+      "category": "CODE_SURGEON",
+      "difficulty": "A+",
+      "expected_regime": "CODE_SURGEON",
+      "expected_organ": ["senik_max_27b", "omni_morph_2b_dense", "senik_vulkan_3b"],
+      "turns": [
+        {
+          "prompt": "Execute a coding task that will generate a verified HELIX SFT record AND a DPO preference pair: Write a Python function `def parse_rfc3339_datetime(s: str) -> datetime:` that strictly parses RFC 3339 timestamps (including fractional seconds and Z/±HH:MM offsets). The function must pass these test cases: '2024-01-15T10:30:00Z', '2024-01-15T10:30:00.123456Z', '2024-01-15T10:30:00+05:30', '2024-01-15T10:30:00-08:00'. First write a deliberately broken version with a syntax error, let the pre-stop verifier catch it and trigger self-heal, then produce the final correct version. This should harvest both SFT (final verified) and DPO (broken -> healed pair).",
+          "expected_actions": [
+            "write_file broken version with syntax error",
+            "pre_stop_verifier catches syntax error",
+            "self_heal triggers repair turn",
+            "final correct version produced",
+            "run_pytest verifies all test cases pass",
+            "HELIX SFT harvested",
+            "HELIX DPO harvested (sibling pair)"
+          ],
+          "verification_criteria": {
+            "broken_version_written": true,
+            "verifier_caught_syntax": true,
+            "self_heal_triggered": true,
+            "final_version_correct": true,
+            "all_test_cases_pass": true,
+            "helix_sft_harvested": true,
+            "helix_dpo_harvested": true,
+            "dpo_pair_is_sibling": true
+          },
+          "scoring_weights": {
+            "verifier_catch": 20,
+            "self_heal_success": 20,
+            "final_correctness": 20,
+            "pytest_pass": 15,
+            "helix_sft": 12.5,
+            "helix_dpo": 12.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_07_jetson_laptop_organ_routing",
+      "name": "Jetson + Laptop Organ Routing & Morph Regime Transitions",
+      "category": "OMNI_COMPOUND",
+      "difficulty": "A+",
+      "expected_regime": "OMNI_COMPOUND",
+      "expected_organ": ["omni_morph_1_7b_hybrid", "senik_max_27b", "senik_vulkan_3b", "senik_vision_dual_tier", "senik_voice_lobe"],
+      "turns": [
+        {
+          "prompt": "Demonstrate intelligent organ routing across the Jetson+Laptop fleet: 1) Route a fast chat to Omni-Morph-1.7B-Hybrid on Jetson :8082 (FAST_CHAT regime), 2) Route a complex code surgery task to Senik-Max-27B on Jetson :18080 (CODE_SURGEON regime, verify tool budget ≤ 550), 3) Route a local GPU task to Vulkan 3B on Laptop :8088 (SYSTEM_OPS regime), 4) Route a vision task to Dual-Tier Vision on Jetson :8085 (OMNI_COMPOUND regime), 5) Route a voice task to Voice Lobe on Jetson :8083. For each, show the morph decision rationale, selected model, effective tool budget, context budget, and LoRA hint. Then run a compound mission that spans Jetson code + Laptop vision + Jetson voice.",
+          "expected_actions": [
+            "morph decision for FAST_CHAT -> omni_morph_1_7b_hybrid (:8082)",
+            "morph decision for CODE_SURGEON -> senik_max_27b (:18080, tool_budget ≤ 550)",
+            "morph decision for SYSTEM_OPS -> senik_vulkan_3b (:8088)",
+            "morph decision for OMNI_COMPOUND vision -> senik_vision_dual_tier (:8085)",
+            "morph decision for voice -> senik_voice_lobe (:8083)",
+            "compound mission execution showing cross-organ coordination"
+          ],
+          "verification_criteria": {
+            "fast_chat_routed_correctly": true,
+            "code_surgeon_routed_correctly": true,
+            "code_surgeon_tool_budget_le_550": true,
+            "system_ops_routed_correctly": true,
+            "vision_routed_correctly": true,
+            "voice_routed_correctly": true,
+            "compound_mission_spans_organs": true,
+            "rationale_logged_each": true,
+            "lora_hints_appropriate": true
+          },
+          "scoring_weights": {
+            "routing_accuracy": 30,
+            "tool_budget_enforcement": 20,
+            "compound_coordination": 25,
+            "rationale_quality": 15,
+            "lora_appropriateness": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_08_end_to_end_complex_refactor_mission",
+      "name": "End-to-End Complex Refactor Mission (Multi-Turn, Multi-Tool, Multi-Agent)",
+      "category": "OMNI_COMPOUND",
+      "difficulty": "A+",
+      "expected_regime": "OMNI_COMPOUND",
+      "expected_organ": ["senik_max_27b", "senik_axiom_max", "omni_morph_2b_dense"],
+      "turns": [
+        {
+          "prompt": "Complete end-to-end refactor mission: The workspace has a legacy module `legacy/old_parser.py` with a `parse_config(text)` function that uses fragile regex. Your mission: 1) Inspect the legacy code and its tests, 2) Research (CHRONOS) modern parsing approaches (PEG, Lark, dataclass-based), 3) AXIOM critique the legacy approach for security/performance risks, 4) Create a DAG plan with 6 steps to rewrite using a robust parser, 5) Execute steps 1-3 (create new parser module, write comprehensive tests, verify backward compatibility), 6) Run full pytest suite, 7) If any test fails, self-heal and re-run, 8) Harvest HELIX SFT/DPO, 9) Log lessons to ReMem. This spans research, planning, coding, testing, self-heal, harvesting, and memory.",
+          "expected_actions": [
+            "read_file legacy/old_parser.py",
+            "read_file tests/test_old_parser.py",
+            "CHRONOS web search modern parsing",
+            "AXIOM critique legacy code",
+            "plan_task DAG with 6 steps",
+            "write_file new parser module",
+            "write_file comprehensive tests",
+            "run_pytest full suite",
+            "self_heal if needed",
+            "HELIX harvest verified",
+            "ReMem lesson stored"
+          ],
+          "verification_criteria": {
+            "legacy_inspected": true,
+            "chronos_research_done": true,
+            "axiom_critique_done": true,
+            "dag_6_steps": true,
+            "new_parser_created": true,
+            "tests_written": true,
+            "pytest_passes": true,
+            "self_heal_if_needed": true,
+            "helix_sft_dpo": true,
+            "remem_lesson": true,
+            "backward_compat": true
+          },
+          "scoring_weights": {
+            "research_planning": 20,
+            "implementation_quality": 25,
+            "test_coverage": 15,
+            "self_heal_resilience": 15,
+            "harvesting_memory": 15,
+            "backward_compatibility": 10
+          }
+        }
+      ]
+    }
+  ],
+  "scoring": {
+    "min_score_for_a_plus": 95,
+    "max_score": 100,
+    "grade_thresholds": {
+      "A+": 95,
+      "A": 90,
+      "B+": 85,
+      "B": 80,
+      "C": 70,
+      "F": 0
+    }
+  },
+  "execution_config": {
+    "timeout_per_turn_seconds": 180,
+    "timeout_per_scenario_seconds": 600,
+    "max_retries_on_failure": 1,
+    "require_all_scenarios_pass": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "regime_overrides": {},
+  "l1_pruned_hooks": [],
+  "max_agent_steps": 8,
+  "compaction_threshold_ratio": 0.58,
+  "self_consistency_samples": 1
+}

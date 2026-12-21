@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "senik"
+version = "1.0.0"
+description = "Senik — Local-First Multi-Surface Autonomous AI Workspace"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [
+  {name = "Senik AI Technologies LLC"},
+]
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "pydantic",
+  "httpx",
+  "ddgs",
+  "rich>=13.7",
+  "prompt_toolkit>=3.0.43",
+]
+
+[project.optional-dependencies]
+vision = [
+  "pillow",
+  "opencv-python",
+  "numpy",
+]
+discord = [
+  "discord.py>=2.4",
+]
+dev = [
+  "pytest",
+  "ruff",
+]
+all = [
+  "pillow",
+  "opencv-python",
+  "numpy",
+  "discord.py>=2.4",
+  "pytest",
+  "ruff",
+]
+
+[project.scripts]
+senik = "morph_harness.cli_entry:main"
+senik-gateway = "morph_harness.cli_entry:gateway_main"
+senik-init = "morph_harness.cli_entry:init_main"
+senik-do = "morph_harness.cli_entry:do_main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["morph_harness*", "senik_discord*"]
+exclude = ["morph_harness.state*", "morph_harness._state*", "morph_harness.test_fixtures*", "tests*"]
+
+[tool.setuptools.package-data]
+morph_harness = ["web_ui/*.html", "web_ui/*", "skills/*"]
